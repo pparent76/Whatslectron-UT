@@ -766,6 +766,8 @@ var checkExist = setInterval(function() {
       if ( check == 0 ) {
         clearInterval(checkExist);
         console.log("[HideAppControls]")
+        hideGear();
+        hideNotificationMessage();
         //main();
         check = 1;
       }

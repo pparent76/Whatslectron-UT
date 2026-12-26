@@ -27,9 +27,36 @@ function safeFilename(name) {
     .trim();
 }
 
+var needtoloadjs = false ;
+
 async function loadInitialPage(webContents) {
+  
+  const loadPlaceHolder = async () => {
+    needtoloadjs = false;
+    let timer;
+    try {
+      await Promise.race([
+        webContents.loadFile(path.join(__dirname, 'loading.html')),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            webContents.stop();
+            reject(new Error('Timeout'));
+          }, 500);
+        })
+      ]);
+      clearTimeout(timer);
+      return true;
+    } catch (err) {
+      clearTimeout(timer);
+      return false;
+    }
+  };
+  
+  
   const load = async () => {
     let timer;
+
+    needtoloadjs = true;
 
     try {
       await Promise.race([
@@ -51,9 +78,12 @@ async function loadInitialPage(webContents) {
     }
   };
 
-  if (await load()) return;
-  if (await load()) return;
+  await loadPlaceHolder();
 
+  if (await load()) return;
+  if (await load()) return;
+  
+  needtoloadjs = false;
   await webContents.loadFile(path.join(__dirname, 'load-error.html'));
 }
 
@@ -77,6 +107,7 @@ function createWindow() {
   });
   const screenshotView = new ImageView();
   const whatsAppContents = whatsAppView.webContents;
+
   let isWhatsAppViewAttached = false;
 
   const resizeWhatsAppView = () => {
@@ -196,6 +227,9 @@ function createWindow() {
   });
   
   whatsAppContents.on('dom-ready', () => {
+  
+  if ( needtoloadjs )
+  {
   try {
 
       const userScriptPath = path.join(__dirname, 'ubuntutheme.js');
@@ -226,6 +260,7 @@ function createWindow() {
     } catch (err) {
       console.error('[main] could not load ubuntutheme.js', err);
     }
+  }
   });
       
   

@@ -50,16 +50,19 @@ echo "[2/9] Building whatslectron..."
     echo "--->add"
     pnpm dlx node-gyp --version
   
+    
+    echo "Install"
+    sleep 5
+
+
+    pnpm install  --dangerously-allow-all-builds --verbose  --network-concurrency=1 --child-concurrency=1
+       
     export npm_config_arch=x64
     export npm_config_target_arch=arm64
     export npm_config_target_platform=linux
     export ESBUILD_ARCH=arm64
     export SIGNAL_ENV=release
-    
-    echo "Install"
-    sleep 5
-    pnpm install  --dangerously-allow-all-builds --verbose  --network-concurrency=1 --child-concurrency=1
-       
+
     echo "Build whatslectron"
     sleep 5;
     # This is the equivalent of 'npm run build-linux' with some adjustments

@@ -15,7 +15,7 @@
             "push-helper": "whatslectron-push-helper.json"
         }
     },
-    "version": "0.2.0",
+    "version": "0.2.1",
     "maintainer": "Pierre Parent <pro@pierre-parent.fr>",
     "framework" : "ubuntu-touch-24.04-1.x"
 }
